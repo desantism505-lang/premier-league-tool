@@ -406,7 +406,7 @@
 
 <header>
   <div>
-    <h1>Serie A 2026/27 <span>· Serie &amp; Ritardi</span></h1>
+    <h1>Premier League 2026/27 <span>· Serie &amp; Ritardi</span></h1>
     <p>Strisce in corso per ogni squadra — segna/subisce, non segna/non subisce, non vince/perde/pareggia, e le strisce sui gol esatti fatti/subiti. Basato su gol e risultato, non su tiri o falli.</p>
   </div>
   <div class="fileload">
@@ -764,7 +764,7 @@ function renderCardDrought(home, away){
   const probTable = computeFoulCardProbabilityTable(DB.matchLog);
 
   function computeRows(teamList){
-    const players = DB.rosters.filter(p => p.Attivo_SerieA === 'SI' && teamList.includes(p.Team_ID_Rif));
+    const players = DB.rosters.filter(p => p.Attivo_PL === 'SI' && teamList.includes(p.Team_ID_Rif));
     return players
       .map(p => {
         const teamFiltro = scopeSquadra ? p.Team_ID_Rif : null;

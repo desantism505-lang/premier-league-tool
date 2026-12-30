@@ -1517,13 +1517,23 @@ function projectLineupTotal(model, matchLog, players, oppId, m, extraFactor, pv,
 // =============================================================================
 const NARRATIVE_ROLES = ['Punta centrale', 'Trequartista', 'Esterno/Quinto', 'Centrocampista centrale', 'Terzino', 'Centrale difensivo'];
 
-// Articolo corretto per ogni squadra di Serie A — in italiano calcistico ogni nome di
-// squadra richiede l'articolo ("il Bologna", "l'Inter", "la Juventus"), mai il nome nudo
-// come soggetto di frase né con "di" semplice ("di Bologna" è sbagliato, "del Bologna" è giusto).
+// Articolo corretto per ogni squadra di Premier League — in italiano calcistico ogni nome di
+// squadra richiede l'articolo ("il Liverpool", "l'Arsenal"), mai il nome nudo come soggetto
+// di frase né con "di" semplice ("di Liverpool" è sbagliato, "del Liverpool" è giusto).
+// Le squadre inglesi, a differenza di alcune di Serie A (Inter/Lazio/Roma/Juventus/Fiorentina,
+// storicamente femminili), sono tutte trattate come maschili in italiano: quindi qui esiste solo
+// 'm_c' (il/del/dal) per chi inizia per consonante e 'm_v' (l'/dell'/dall' — elisione, stessa
+// forma scritta del femminile davanti a vocale, quindi riusa la categoria 'f_v') per chi inizia
+// per vocale o H muta (l'Arsenal, l'Everton, l'Hull City).
+// ATTENZIONE: le chiavi devono combaciare ESATTAMENTE con i nomi squadra usati in CALENDAR/
+// ROSTERS del file Excel Premier League — se il file usa un nome diverso (es. "Nottm Forest"
+// invece di "Nottingham Forest"), l'articolo cade sul default 'm_c' invece di quello corretto.
 const NARR_TEAM_ART = {
-  Atalanta: 'f_v', Bologna: 'm_c', Cagliari: 'm_c', Como: 'm_c', Fiorentina: 'f_c', Frosinone: 'm_c',
-  Genoa: 'm_c', Inter: 'f_v', Juventus: 'f_c', Lazio: 'f_c', Lecce: 'm_c', Milan: 'm_c', Monza: 'm_c',
-  Napoli: 'm_c', Parma: 'm_c', Roma: 'f_c', Sassuolo: 'm_c', Torino: 'm_c', Udinese: 'f_v', Venezia: 'm_c',
+  Arsenal: 'f_v', 'Aston Villa': 'f_v', Bournemouth: 'm_c', Brentford: 'm_c', Brighton: 'm_c',
+  Chelsea: 'm_c', Coventry: 'm_c', 'Crystal Palace': 'm_c', Everton: 'f_v', Fulham: 'm_c',
+  'Hull City': 'f_v', 'Ipswich Town': 'f_v', Leeds: 'm_c', Liverpool: 'm_c',
+  'Manchester City': 'm_c', 'Manchester United': 'm_c', Newcastle: 'm_c',
+  'Nottingham Forest': 'm_c', Sunderland: 'm_c', Tottenham: 'm_c',
 };
 function narrArtKind(teamName) { return NARR_TEAM_ART[teamName] || 'm_c'; }
 // Articolo determinativo isolato ("il"/"la"/"l'"), con maiuscola se richiesta (inizio frase).
@@ -1692,7 +1702,7 @@ function narrPartiteInVenue(matchLog, teamId, venueLetter) {
 }
 
 function narrPlayersInRole(rosters, matchLog, teamId, ruolo, minMin) {
-  const roster = rosters.filter((r) => r.Team_ID_Rif === teamId && r.Attivo_SerieA === 'SI' && r.Posizione_Analitica === ruolo);
+  const roster = rosters.filter((r) => r.Team_ID_Rif === teamId && r.Attivo_PL === 'SI' && r.Posizione_Analitica === ruolo);
   return roster.map((r) => {
     const min = matchLog.filter((x) => x.Player_ID === r.Player_ID).reduce((a, x) => a + (Number(x.Minuti) || 0), 0);
     return { id: r.Player_ID, nome: r.Nome_completo, ruolo: r.Posizione_Analitica, min };
@@ -1771,7 +1781,7 @@ function narrRoleConcessionRank(matchLog, teams, teamId, ruolo, venueLetter, met
 // dentro lo Scanner. In index.html, computePlayerVsOpponentFacts() (Fatti
 // salienti, tag "Matchup ruolo") resta allineata: stessa soglia rank<=3.
 // Se si cambia un criterio in index.html va cambiato anche qui.
-// FATTI_RUOLO_MIN_SAMPLE_VENUE: Serie A 2 partite per campo (come minSample venue di Fatti salienti in index.html); UCL 1.
+// FATTI_RUOLO_MIN_SAMPLE_VENUE: Premier League 2 partite per campo (stesso volume di match di Serie A, 38 giornate) (come minSample venue di Fatti salienti in index.html); UCL 1.
 // ---------------------------------------------------------------------------
 const FATTI_MAX_TIE = 2; // = MAX_TIE_FOR_FACT in index.html
 const FATTI_RUOLO_MIN_SAMPLE_VENUE = 2;
@@ -1791,7 +1801,7 @@ function fattiRuoloVsAvversario(matchLog, rosters, teamId, oppId, oppVenueLetter
   const oppVenue = oppVenueLetter === 'H' ? 'HOME' : 'AWAY';
   const attVenueLetter = oppVenueLetter === 'H' ? 'A' : 'H'; // venue reale di teamId in questa partita, l'opposto di oppVenueLetter
   const teamsAll = [...new Set(rosters.map((r) => r.Team_ID_Rif))];
-  const roles = [...new Set(rosters.filter((p) => p.Attivo_SerieA === 'SI' && p.Team_ID_Rif === teamId).map((p) => p.Posizione_Analitica))]
+  const roles = [...new Set(rosters.filter((p) => p.Attivo_PL === 'SI' && p.Team_ID_Rif === teamId).map((p) => p.Posizione_Analitica))]
     .filter((r) => r !== 'Portiere');
   const out = [];
   for (const ruolo of roles) {
@@ -1894,7 +1904,7 @@ function roleMetricLeagueRank(matchLog, teams, ruolo, venueLetter, metricCol, si
 // le combinazioni ruolo+metrica dove ATTACCANTE è top3 in PRODUZIONE e
 // DIFENDENTE è top3 in CONCESSIONE, contemporaneamente.
 function crossInterpreter(model, matchLog, rosters, attId, ruolo, difId, attVenueLetter, modelMetric) {
-  const roster = rosters.filter((r) => r.Team_ID_Rif === attId && r.Attivo_SerieA === 'SI' && r.Posizione_Analitica === ruolo);
+  const roster = rosters.filter((r) => r.Team_ID_Rif === attId && r.Attivo_PL === 'SI' && r.Posizione_Analitica === ruolo);
   let best = null;
   for (const r of roster) {
     const rows = matchLog.filter((x) => x.Player_ID === r.Player_ID);
@@ -1918,7 +1928,7 @@ function crossInterpreter(model, matchLog, rosters, attId, ruolo, difId, attVenu
 }
 
 function crossExtremesOneSide(matchLog, rosters, teamsAll, attId, attVenueLetter, difId, difVenueLetter, model) {
-  const roles = [...new Set(rosters.filter((p) => p.Attivo_SerieA === 'SI' && p.Team_ID_Rif === attId).map((p) => p.Posizione_Analitica))]
+  const roles = [...new Set(rosters.filter((p) => p.Attivo_PL === 'SI' && p.Team_ID_Rif === attId).map((p) => p.Posizione_Analitica))]
     .filter((r) => r !== 'Portiere');
   const out = [];
   for (const ruolo of roles) {
@@ -2137,7 +2147,7 @@ function narrGoalBandaPiuPlausibile(muHome, muAway) {
 // esclusivamente al venue") — prima questa funzione guardava TUTTA la stagione del
 // giocatore, mescolando casa e trasferta; ora solo le presenze nel venue reale di questa gara.
 function narrFoulCardWatch(matchLog, rosters, teamId, venueLetter) {
-  const roster = rosters.filter((r) => r.Team_ID_Rif === teamId && r.Attivo_SerieA === 'SI');
+  const roster = rosters.filter((r) => r.Team_ID_Rif === teamId && r.Attivo_PL === 'SI');
   const agg = roster.map((r) => {
     const rows = matchLog.filter((x) => x.Player_ID === r.Player_ID && x.Venue === venueLetter);
     const min = rows.reduce((a, x) => a + (Number(x.Minuti) || 0), 0);
@@ -2329,7 +2339,7 @@ function generateMatchNarrative(matchLog, calendar, rosters, match) {
   // floor(mu) [minimo 1], riga comunicata = soglia - 0,5 (es. mu=4,14 -> "almeno 3,5"; mu=3,19 -> "almeno 2,5"). ---
   const model = modelEarly; // stesso modello già costruito sopra per gli exploiters, non ricalcolato
   function topNames(teamId, oppId, pv, excludeGK) {
-    const roster = rosters.filter((r) => r.Team_ID_Rif === teamId && r.Attivo_SerieA === 'SI' && (!excludeGK || r.Posizione_Analitica !== 'Portiere'));
+    const roster = rosters.filter((r) => r.Team_ID_Rif === teamId && r.Attivo_PL === 'SI' && (!excludeGK || r.Posizione_Analitica !== 'Portiere'));
     return roster.map((r) => {
       const rows = matchLog.filter((x) => x.Player_ID === r.Player_ID);
       const min = rows.reduce((a, x) => a + (Number(x.Minuti) || 0), 0);

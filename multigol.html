@@ -115,7 +115,7 @@ footer{padding:24px 32px 48px;color:var(--muted);font-size:11px;max-width:1220px
 <body>
 <header>
   <div>
-    <h1>Serie A 2026/27 <span>· Multigol Lab</span></h1>
+    <h1>Premier League 2026/27 <span>· Multigol Lab</span></h1>
     <p>Distribuzione gol, fasce Multigol, matchup produzione/concessione e screener di giornata. Venue reale sempre separato: Casa vs HOME, Trasferta vs AWAY.</p>
   </div>
   <div class="fileload">
@@ -405,15 +405,15 @@ function isAbsoluteRankMultigol(top, rank, eligible){ return top ? rank === 1 : 
 function arbitroFactTextMultigol(e, nomeKey){
   const dir = e.top ? 'più' : 'meno';
   const abs = isAbsoluteRankMultigol(e.top, e.rank, e.eligible);
-  const qualifier = abs ? 'di qualsiasi altro arbitro della Serie A' : 'della maggior parte degli arbitri della Serie A';
+  const qualifier = abs ? 'di qualsiasi altro arbitro della Premier League' : 'della maggior parte degli arbitri della Premier League';
   let clausola;
   if (e.col === 'Falli_Totali_Medi') clausola = `fischia ${dir} falli a partita ${qualifier}`;
   else if (e.col === 'Falli_Casa_Medi') clausola = `fischia ${dir} falli alla squadra di casa ${qualifier}`;
   else if (e.col === 'Falli_Trasferta_Medi') clausola = `fischia ${dir} falli alla squadra in trasferta ${qualifier}`;
   else if (e.col === 'Cartellini_Totali_Medi') clausola = `assegna ${dir} cartellini a partita ${qualifier}`;
   else if (e.col === 'Gol_Medi') clausola = abs
-    ? `le sue partite producono ${dir} gol complessivi di quelle di qualsiasi altro arbitro della Serie A`
-    : `le sue partite sono tra quelle che producono ${dir} gol complessivi della Serie A`;
+    ? `le sue partite producono ${dir} gol complessivi di quelle di qualsiasi altro arbitro della Premier League`
+    : `le sue partite sono tra quelle che producono ${dir} gol complessivi della Premier League`;
   else clausola = `ha ${dir} ${e.label} ${qualifier}`;
   const leagueTxt = e.leagueAvg != null ? ` vs media di lega ${e.leagueAvg.toFixed(2)}` : '';
   return `${nomeKey} ${clausola} (media <strong>${e.value.toFixed(2)}</strong>${leagueTxt}), ${e.rank}° su ${e.eligible} arbitri idonei (${e.n} partite dirette)`;

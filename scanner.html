@@ -547,7 +547,7 @@
 
 <header>
   <div>
-    <h1>Serie A 2026/27 <span>· Scanner &amp; Screener</span></h1>
+    <h1>Premier League 2026/27 <span>· Scanner &amp; Screener</span></h1>
     <p>Trova le linee favorevoli su tutta la giornata, filtra per quello che ti interessa, scarica in Excel. Le quote e il valore li calcoli qui.</p>
   </div>
   <div class="fileload">
@@ -1274,7 +1274,7 @@ let _teamRolesCache = {};
 function teamHasRole(teamId, role){
   const k = teamId + '|' + role;
   if (k in _teamRolesCache) return _teamRolesCache[k];
-  const has = DB.rosters.some(p => p.Team_ID_Rif === teamId && p.Attivo_SerieA === 'SI' && p.Posizione_Analitica === role);
+  const has = DB.rosters.some(p => p.Team_ID_Rif === teamId && p.Attivo_PL === 'SI' && p.Posizione_Analitica === role);
   _teamRolesCache[k] = has;
   return has;
 }
@@ -1450,15 +1450,15 @@ function factsTeamMetricTextV2(label, top, venueLabel, rank, eligible){
   };
   if (label === 'gol totali di partita') {
     return abs
-      ? `Le sue partite producono ${dir} gol complessivi di qualsiasi altra squadra della Serie A ${venueLabel}`
-      : `Le sue partite sono tra quelle che producono ${dir} gol complessivi della Serie A ${venueLabel}`;
+      ? `Le sue partite producono ${dir} gol complessivi di qualsiasi altra squadra della Premier League ${venueLabel}`
+      : `Le sue partite sono tra quelle che producono ${dir} gol complessivi della Premier League ${venueLabel}`;
   }
   const s = SPECS[label];
-  if (!s) return `${abs ? (top ? 'Valore più alto' : 'Valore più basso') : (top ? 'Tra i valori più alti' : 'Tra i valori più bassi')} della Serie A per ${label} ${venueLabel}`;
+  if (!s) return `${abs ? (top ? 'Valore più alto' : 'Valore più basso') : (top ? 'Tra i valori più alti' : 'Tra i valori più bassi')} della Premier League per ${label} ${venueLabel}`;
   const [sing, plur, obj] = s;
   return abs
-    ? `${sing} ${dir} ${obj} di qualsiasi altra squadra della Serie A ${venueLabel}`
-    : `È tra le squadre che ${plur} ${dir} ${obj} della Serie A ${venueLabel}`;
+    ? `${sing} ${dir} ${obj} di qualsiasi altra squadra della Premier League ${venueLabel}`
+    : `È tra le squadre che ${plur} ${dir} ${obj} della Premier League ${venueLabel}`;
 }
 
 // Favorevole/sfavorevole (richiesta Marco 25/10): un fatto "Matchup ruolo" dice solo
@@ -1525,7 +1525,7 @@ function factsRoleTextV2(teamName, label, top, role, venueLabel, rank, eligible)
   const teamArt = art(teamName);
   const dir = top ? 'più' : 'meno';
   const abs = isAbsoluteRank(top, rank, eligible);
-  const qualifier = abs ? 'che contro qualsiasi altra squadra della Serie A' : 'che contro la maggior parte delle squadre della Serie A';
+  const qualifier = abs ? 'che contro qualsiasi altra squadra della Premier League' : 'che contro la maggior parte delle squadre della Premier League';
   const SPECS = {
     falli: ['commettono', 'falli'],
     'falli subiti': ['subiscono', 'falli'],
@@ -1561,7 +1561,7 @@ const SQUADRA_LABEL_TO_MERCATO = {
 // alla squadra del fatto stesso, isolando erroneamente la SUA produzione
 // invece di quella di chi gliela concede (bug reale trovato e corretto in
 // UCL con un esempio concreto — Fenerbahçe — 09/12/2026; stessa identica
-// correzione qui, perché lo Scanner Serie A ha la stessa identica assenza
+// correzione qui, perché lo Scanner Premier League ha la stessa identica assenza
 // di mercato "concessi").
 function squadraJumpTarget(label, teamId, venue, oppTeamId, oppVenue){
   const concessione = /concessi|subiti/.test(label);
@@ -1640,7 +1640,7 @@ function computeTeamFacts(teamId, venue, venueLabel, oppTeamId, oppVenue){
   // eleggibili), applicato a gol fatti/subiti/totale-partita. Diverso dalla
   // "Linea gol" (quella è "sempre sopra/sotto" per QUESTA squadra, senza
   // confronto con le altre): qui invece si dice se la sua MEDIA è più alta
-  // o più bassa di quella di ogni altra squadra della Serie A.
+  // o più bassa di quella di ogni altra squadra della Premier League.
   const goalMetrics = [['gol fatti', 'fatti'], ['gol subiti', 'subiti'], ['gol totali di partita', 'totale']];
   for (const [label, col] of goalMetrics) {
     const list = teamsAll.map(t => {
@@ -1736,7 +1736,7 @@ let _roleCache = {};
 function getRolePool(role, venue){
   const k = role + '|' + venue;
   if (_roleCache[k]) return _roleCache[k];
-  const players = DB.rosters.filter(p => p.Attivo_SerieA === 'SI' && p.Posizione_Analitica === role);
+  const players = DB.rosters.filter(p => p.Attivo_PL === 'SI' && p.Posizione_Analitica === role);
   const pool = players.map(p => ({ p, stats: getPStats(p.Player_ID, venue) }));
   _roleCache[k] = pool;
   return pool;
@@ -1764,7 +1764,7 @@ function teamNameOf(teamId){
 // (top/bottom), coerente col trattamento degli altri fatti "Squadra".
 function computePlayerVsOpponentFacts(teamId, venue, oppTeamId, oppVenue, venueLabel){
   const minSample = oppVenue === 'TOTALE' ? 3 : 2;
-  const players = DB.rosters.filter(p => p.Attivo_SerieA === 'SI' && p.Team_ID_Rif === teamId);
+  const players = DB.rosters.filter(p => p.Attivo_PL === 'SI' && p.Team_ID_Rif === teamId);
   const teamsAll = [...new Set(DB.rosters.map(r => r.Team_ID_Rif))];
   const roleMetrics = [
     ['tiri', 'Tiri_Concessi_90'], ['tiri in porta', 'SOT_Concessi_90'], ['falli', 'Falli_Contro_Ruolo_90'],
@@ -1820,7 +1820,7 @@ function getLeagueMetricList(venue, col90key){
   if (_leagueMetricCache[k]) return _leagueMetricCache[k];
   const list = [];
   for (const p of DB.rosters) {
-    if (p.Attivo_SerieA !== 'SI') continue;
+    if (p.Attivo_PL !== 'SI') continue;
     const s = getPStats(p.Player_ID, venue); // già scoperta sulla squadra attuale del giocatore
     if (s.Partite < BASELINE_THRESHOLDS.minNVenue) continue;
     if (s[col90key] == null) continue;
@@ -1844,7 +1844,7 @@ function computeAbsoluteRank(playerId, venue, col90key){
 }
 
 function computePlayerAbsoluteFacts(teamId, venue, venueLabel){
-  const players = DB.rosters.filter(p => p.Attivo_SerieA === 'SI' && p.Team_ID_Rif === teamId && p.Posizione_Analitica !== 'Portiere');
+  const players = DB.rosters.filter(p => p.Attivo_PL === 'SI' && p.Team_ID_Rif === teamId && p.Posizione_Analitica !== 'Portiere');
   const facts = [];
   for (const player of players) {
     for (const [col, label] of PLAYER_METRICS) {
@@ -1860,7 +1860,7 @@ function computePlayerAbsoluteFacts(teamId, venue, venueLabel){
       if (!top) continue; // punto 2: mai "ultimo" a livello individuale
       if (rank > 3) continue; // solo top3 assoluti, come in Classifiche
       facts.push({
-        tag: 'Giocatore · Serie A',
+        tag: 'Giocatore · Premier League',
         icon: metricIcon(label),
         text: `${player.Nome_completo} (${player.Posizione_Analitica}), ${venueLabel}, è tra i primi 3 di tutta la lega per ${label}, senza distinzione di ruolo — ${rank}° su ${eligible} giocatori idonei`,
         rank, eligible,
@@ -1877,7 +1877,7 @@ function computePlayerAbsoluteFacts(teamId, venue, venueLabel){
 // "primo" (top3 del ruolo), mai "ultimo" — stessa regola di cui sopra.
 function computePlayerStandoutFacts(teamId, venue, venueLabel){
   const minSample = venue === 'TOTALE' ? 3 : 2;
-  const players = DB.rosters.filter(p => p.Attivo_SerieA === 'SI' && p.Team_ID_Rif === teamId && p.Posizione_Analitica !== 'Portiere');
+  const players = DB.rosters.filter(p => p.Attivo_PL === 'SI' && p.Team_ID_Rif === teamId && p.Posizione_Analitica !== 'Portiere');
   const facts = [];
   for (const player of players) {
     for (const [col, label] of PLAYER_METRICS) {
@@ -2035,15 +2035,15 @@ function arbitriEffettivi(){
 function arbitroFactTextV2(e, nomeKey){
   const direzione = e.top ? 'più' : 'meno';
   const abs = isAbsoluteRank(e.top, e.rank, e.eligible);
-  const qualifier = abs ? 'di qualsiasi altro arbitro della Serie A' : 'della maggior parte degli arbitri della Serie A';
+  const qualifier = abs ? 'di qualsiasi altro arbitro della Premier League' : 'della maggior parte degli arbitri della Premier League';
   let clausola;
   if (e.col === 'Falli_Totali_Medi') clausola = `${nomeKey} fischia ${direzione} falli a partita ${qualifier}`;
   else if (e.col === 'Falli_Casa_Medi') clausola = `${nomeKey} fischia ${direzione} falli alla squadra di casa ${qualifier}`;
   else if (e.col === 'Falli_Trasferta_Medi') clausola = `${nomeKey} fischia ${direzione} falli alla squadra in trasferta ${qualifier}`;
   else if (e.col === 'Cartellini_Totali_Medi') clausola = `${nomeKey} assegna ${direzione} cartellini a partita ${qualifier}`;
   else if (e.col === 'Gol_Medi') clausola = abs
-    ? `Le partite dirette da ${nomeKey} producono ${direzione} gol complessivi di quelle di qualsiasi altro arbitro della Serie A`
-    : `Le partite dirette da ${nomeKey} sono tra quelle che producono ${direzione} gol complessivi della Serie A`;
+    ? `Le partite dirette da ${nomeKey} producono ${direzione} gol complessivi di quelle di qualsiasi altro arbitro della Premier League`
+    : `Le partite dirette da ${nomeKey} sono tra quelle che producono ${direzione} gol complessivi della Premier League`;
   else clausola = `${nomeKey} ha ${direzione} ${e.label} ${qualifier}`;
   // Formulazione esatta richiesta da Marco, 24/10: media del singolo arbitro
   // confrontata con la media di lega dello stesso pool di eleggibili, poi
@@ -2140,7 +2140,7 @@ function renderNotableFactsPanel(match){
     // Filtro "Titolare" dello Scanner (porting da UCL, 09/12/2026): con
     // "tutti" (valore vuoto, default) i fatti salienti restano tutti,
     // invariati. Con un filtro attivo, i fatti che nominano un giocatore
-    // specifico (Giocatore · ruolo / Giocatore · Serie A — gli altri fatti
+    // specifico (Giocatore · ruolo / Giocatore · Premier League — gli altri fatti
     // sono a livello di squadra/ruolo generico, non riguardano un giocatore
     // nominato) vengono esclusi se quel giocatore non rispetta il filtro
     // nella formazione salvata per questa partita — stessa logica/stessi
@@ -2170,7 +2170,7 @@ function renderNotableFactsPanel(match){
     const FACT_CATEGORY_ORDER = {
       'Squadra': 0, 'Confronto diretto': 0, 'Serie': 0,
       'Matchup ruolo': 1,
-      'Giocatore · Serie A': 2, 'Giocatore · ruolo': 2,
+      'Giocatore · Premier League': 2, 'Giocatore · ruolo': 2,
     };
     top.sort((a, b) => (FACT_CATEGORY_ORDER[a.tag] ?? 9) - (FACT_CATEGORY_ORDER[b.tag] ?? 9));
     // Arbitro e linee gol: aggiunti DOPO il taglio agli 8 fatti più estremi
@@ -2622,7 +2622,7 @@ let scanResults = [];
 
 // ---------------------------------------------------------------------------
 // INDISPONIBILI (infortunati/squalificati/fuori rosa) — richiesto da Marco,
-// 24/10: i dati non hanno un campo infortunio (solo Attivo_SerieA, che indica
+// 24/10: i dati non hanno un campo infortunio (solo Attivo_PL, che indica
 // se il giocatore è nella rosa attiva, non se è disponibile per la prossima
 // partita), quindi è una lista manuale, salvata sul browser come le formazioni
 // e le quote. SCOPED PER GIORNATA (corretto il 24/10 su segnalazione di
@@ -2868,7 +2868,7 @@ function runScanGiornata(){
       if (tipo !== 'SQUADRA') {
       // Portieri esclusi dallo Scanner: stessa regola già in uso nel Matchup Engine
       // per i Fatti salienti (richiesta Marco, 17/10) — mai applicata qui finora.
-      const players = DB.rosters.filter(p => p.Attivo_SerieA === 'SI' && p.Team_ID_Rif === teamId && p.Posizione_Analitica !== 'Portiere' && !exclGiornata.has(p.Player_ID));
+      const players = DB.rosters.filter(p => p.Attivo_PL === 'SI' && p.Team_ID_Rif === teamId && p.Posizione_Analitica !== 'Portiere' && !exclGiornata.has(p.Player_ID));
       const venueLetter = venue === 'HOME' ? 'H' : 'A';
       for (const player of players) {
         const pTot = computePlayerStats(DB.matchLog, player.Player_ID, 'TOTALE', null, teamId);
